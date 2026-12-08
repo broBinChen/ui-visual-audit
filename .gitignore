@@ -3,5 +3,6 @@ dist/
 .env
 .env.local
 .audit-tmp/
+docs/
 *.log
 .DS_Store

@@ -1,69 +1,69 @@
 # ui-visual-audit
 
-基于 `gemini-decision-1`（Gemini Decisions API）与 Playwright 的前端 UI 视觉自动验收工具。在单次请求中并发评估多项视觉规则（裂图、文字重叠、横向溢出、低对比度、悬浮层裁切与布局对齐评分），零输出 token 低延迟返回校准概率与诊断提示。
+English | [简体中文](README.zh-CN.md)
 
-详细架构与设计细节见 [docs/design.md](docs/design.md)。
+An automated frontend UI visual audit tool powered by `gemini-decision-1` (Gemini Decisions API) and Playwright. It evaluates multiple visual quality rules in a single forward pass (broken images, text overlap, horizontal overflow, low contrast, modal clipping, and layout alignment scoring), returning calibrated probabilities and DOM diagnostics with zero output tokens and low latency.
 
-## 快速开始
+## Quick Start
 
-### 1. 安装依赖与构建
+### 1. Install Dependencies and Build
 
 ```bash
 pnpm install
 pnpm run build
 ```
 
-### 2. 浏览器准备（二选一）
+### 2. Browser Setup (Choose One)
 
-- **复用本机 Google Chrome（推荐本地开发，零额外下载）**：如果本机已安装 Google Chrome，运行 `ui-audit` 时若未检测到 Playwright Chromium 会自动回退复用本机 Chrome，也可显式传入 `--browser-channel chrome`。
-- **安装 Playwright Chromium Headless Shell（推荐 CI 环境）**：
+- **Reuse local Google Chrome (recommended for local development, zero extra download)**: If Google Chrome is already installed on your machine, `ui-audit` automatically falls back to `channel: 'chrome'` when Playwright Chromium is not installed. You can also pass `--browser-channel chrome` explicitly.
+- **Install Playwright Chromium Headless Shell (recommended for CI)**:
 
 ```bash
 pnpm exec playwright install chromium --only-shell
 ```
 
-### 3. 配置 API Key
+### 3. Configure API Key
 
-复制 `.env.example` 为 `.env` 并填入 `GEMINI_API_KEY`（CLI 会自动读取当前工作目录的 `.env`）：
+Copy `.env.example` to `.env` and set `GEMINI_API_KEY` (the CLI automatically loads `.env` from the current working directory):
 
 ```bash
 cp .env.example .env
 ```
 
-## CLI 用法
+## CLI Usage
 
 ```bash
-# 基础单视口验收
+# Basic single-viewport audit
 node dist/cli/index.js --url http://localhost:3000 --viewport desktop --json
 
-# 多视口复用单浏览器 + Git diff 过滤 + 自定义正向验收规则
+# Multi-viewport in a single browser + Git diff filter + custom positive assertion
 node dist/cli/index.js \
   --url http://localhost:3000/dashboard \
   --selector "#pricing-card" \
   --viewport desktop,mobile \
   --check-diff \
-  --custom-check "价格数字是否清晰突出显示？" \
+  --custom-check "Is the pricing number clearly highlighted?" \
   --threshold 0.8 \
   --json
 ```
 
-如需全局直接使用 `ui-audit` 命令，可在项目根目录执行：
+To expose `ui-audit` globally on your machine, run the following command in the repository root:
 
 ```bash
 pnpm link --global
 ```
 
-### 退出码规范
+### Exit Codes
 
-- `0`：验收通过，或命中 `--check-diff` 过滤跳过
-- `1`：验收不通过（存在 `blocker` 级别失败项）
-- `2`：运行期错误（参数非法、URL 不可达、缺少 `GEMINI_API_KEY`、选择器未找到等）
+- `0`: Audit passed, or skipped by `--check-diff` because no UI-related files changed
+- `1`: Audit failed (one or more `blocker` rules triggered)
+- `2`: Runtime or configuration error (invalid flags, unreachable URL, missing `GEMINI_API_KEY`, selector not found, etc.)
 
-## 接入 Coding Agent Skill
+## Coding Agent Skill Integration
 
-将根目录的 [SKILL.md](SKILL.md) 复制或软链接到 Agent 的 Skills 目录（例如项目级 `.agents/skills/ui-visual-audit/SKILL.md` 或全局 `~/.agents/skills/ui-visual-audit/SKILL.md`），Agent 即可在前端样式与组件改动交付前按需加载并执行两段式定位修复 SOP。
+Copy or symlink [SKILL.md](SKILL.md) into your Coding Agent's skills directory (for example `.agents/skills/ui-visual-audit/SKILL.md` at project level or `~/.agents/skills/ui-visual-audit/SKILL.md` globally). The agent will load the skill on demand before delivering frontend UI changes and follow the two-step visual debugging SOP.
 
-## GitHub Actions CI 示例
+## GitHub Actions CI Example
 
 ```yaml
 name: UI Visual Audit
