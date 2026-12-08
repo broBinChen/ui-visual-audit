@@ -41,6 +41,13 @@ export async function evaluateVisualRules(
 
   const inputBlocks: Array<ImageContent | TextContent> = [imageBlock];
 
+  if (options.extraContextText) {
+    inputBlocks.push({
+      type: 'text',
+      text: options.extraContextText,
+    });
+  }
+
   if (includeDomHintsInPrompt) {
     const contextText = formatDomContextText(artifact);
     inputBlocks.push({
@@ -153,14 +160,29 @@ export async function evaluateVisualRules(
 }
 
 function formatDomContextText(artifact: CaptureArtifact): string {
-  const { viewport, viewportSize, selector, domHints } = artifact;
+  const {
+    viewport,
+    viewportSize,
+    colorScheme,
+    locale,
+    selector,
+    sliceIndex,
+    totalSlices,
+    scrollY,
+    domHints,
+  } = artifact;
   const lines = [
     `Viewport: ${viewport} (${viewportSize.width}x${viewportSize.height})`,
+    colorScheme ? `Color scheme: ${colorScheme}` : null,
+    locale ? `Locale: ${locale}` : null,
     selector ? `Target selector: ${selector}` : 'Target: viewport',
-    `DOM broken images count: ${domHints.brokenImages.length}`,
+    sliceIndex && totalSlices
+      ? `Scroll slice: ${sliceIndex}/${totalSlices} (scrollY=${scrollY ?? 0}px). Note: fixed/sticky headers or navbars repeating across scrolled slices are normal layout behavior.`
+      : null,
+    `DOM broken images in current viewport: ${domHints.brokenImages.length}`,
     `DOM horizontal overflow px: ${domHints.horizontalOverflowPx}`,
     `Console errors count: ${domHints.consoleErrors.length}`,
-  ];
+  ].filter((line): line is string => Boolean(line));
 
   if (domHints.brokenImages.length > 0) {
     lines.push(

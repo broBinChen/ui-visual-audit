@@ -1,4 +1,5 @@
 export type ViewportPreset = 'desktop' | 'mobile';
+export type ColorScheme = 'light' | 'dark' | 'no-preference';
 
 export interface ViewportSize {
   width: number;
@@ -70,10 +71,23 @@ export interface DomHints {
 
 export type BrowserChannel = 'chrome' | 'chrome-beta' | 'msedge' | 'chromium';
 
+export interface CookieInput {
+  name: string;
+  value: string;
+}
+
 export interface CaptureOptions {
   url: string;
   viewports?: ViewportPreset[];
+  colorSchemes?: ColorScheme[];
+  locales?: string[];
+  localStorage?: Record<string, string>;
+  cookies?: CookieInput[];
+  queryParams?: Record<string, string>;
   selector?: string;
+  scrollSlices?: boolean;
+  sliceOverlapPx?: number;
+  maxSlices?: number;
   outputDir?: string;
   waitMs?: number;
   navigationTimeoutMs?: number;
@@ -87,7 +101,12 @@ export interface CaptureArtifact {
   url: string;
   viewport: ViewportPreset;
   viewportSize: ViewportSize;
+  colorScheme?: ColorScheme;
+  locale?: string;
   selector?: string;
+  sliceIndex?: number;
+  totalSlices?: number;
+  scrollY?: number;
   screenshotPath: string;
   screenshotBase64: string;
   mimeType: 'image/png';
@@ -133,6 +152,7 @@ export interface DecisionEvaluateOptions {
   model?: string;
   resolution?: ImageResolution;
   includeDomHintsInPrompt?: boolean;
+  extraContextText?: string;
   threshold?: number;
 }
 
@@ -146,7 +166,15 @@ export interface AuditOptions {
   url: string;
   viewport?: ViewportPreset;
   viewports?: ViewportPreset[];
+  colorSchemes?: ColorScheme[];
+  locales?: string[];
+  localStorage?: Record<string, string>;
+  cookies?: CookieInput[];
+  queryParams?: Record<string, string>;
   selector?: string;
+  scrollSlices?: boolean;
+  sliceOverlapPx?: number;
+  maxSlices?: number;
   outputDir?: string;
   keepScreenshot?: boolean;
   waitMs?: number;
@@ -165,6 +193,7 @@ export interface AuditOptions {
   checkDiff?: boolean;
   baseRef?: string;
   cwd?: string;
+  concurrency?: number;
 }
 
 export interface DiffFilterOptions {
@@ -194,7 +223,12 @@ export interface AuditResult {
   passed: boolean;
   url: string;
   viewport: ViewportPreset;
+  colorScheme?: ColorScheme;
+  locale?: string;
   selector?: string;
+  sliceIndex?: number;
+  totalSlices?: number;
+  scrollY?: number;
   screenshotPath?: string;
   domHints?: DomHints;
   summary: AuditSummary;
@@ -212,9 +246,62 @@ export interface MultiViewportAuditResult {
   passed: boolean;
   url: string;
   viewports: ViewportPreset[];
+  colorSchemes?: ColorScheme[];
+  locales?: string[];
+  scrollSlices?: boolean;
   selector?: string;
   summary: AuditSummary;
   results: AuditResult[];
+  usage?: DecisionUsage;
+  latencyMs: number;
+  skipReason?: string;
+  matchedUiFiles?: string[];
+}
+
+export interface DesignCompareOptions {
+  designPath: string;
+  url: string;
+  viewport?: ViewportPreset;
+  colorScheme?: ColorScheme;
+  locale?: string;
+  localStorage?: Record<string, string>;
+  cookies?: CookieInput[];
+  queryParams?: Record<string, string>;
+  selector?: string;
+  outputDir?: string;
+  keepScreenshot?: boolean;
+  waitMs?: number;
+  navigationTimeoutMs?: number;
+  networkIdleTimeoutMs?: number;
+  storageStatePath?: string;
+  browserChannel?: BrowserChannel;
+  executablePath?: string;
+  threshold?: number;
+  customChecks?: CustomCheckInput[];
+  includeDefaultRules?: boolean;
+  apiKey?: string;
+  model?: string;
+  resolution?: ImageResolution;
+  checkDiff?: boolean;
+  baseRef?: string;
+  cwd?: string;
+}
+
+export interface DesignCompareResult {
+  status: AuditStatus;
+  passed: boolean;
+  designPath: string;
+  url: string;
+  viewport: ViewportPreset;
+  colorScheme?: ColorScheme;
+  locale?: string;
+  selector?: string;
+  comparisonImagePath?: string;
+  domHints?: DomHints;
+  summary: AuditSummary;
+  failures: RuleEvaluation[];
+  warnings: RuleEvaluation[];
+  checks: RuleEvaluation[];
   usage?: DecisionUsage;
   latencyMs: number;
   skipReason?: string;

@@ -1,6 +1,6 @@
 {
   "name": "ui-visual-audit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Automated frontend UI visual audit tool powered by gemini-decision-1 and Playwright.",
   "type": "module",
   "main": "dist/core/auditor.js",
@@ -19,7 +19,8 @@
   "dependencies": {
     "@google/genai": "^3.2.0",
     "commander": "^13.1.0",
-    "playwright": "^1.52.0"
+    "playwright": "^1.52.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

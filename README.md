@@ -45,6 +45,32 @@ node dist/cli/index.js \
   --custom-check "Is the pricing number clearly highlighted?" \
   --threshold 0.8 \
   --json
+
+# Multi-theme (light/dark) and multi-locale (i18n) audit
+node dist/cli/index.js \
+  --url http://localhost:3000 \
+  --viewport desktop \
+  --color-scheme light,dark \
+  --locale en-US,de-DE \
+  --local-storage theme=dark \
+  --query lang=de \
+  --json
+
+# Long landing page scroll-slice audit (default 100px overlap, max 8 slices)
+node dist/cli/index.js \
+  --url http://localhost:3000 \
+  --viewport desktop \
+  --scroll-slices \
+  --slice-overlap 100 \
+  --max-slices 8 \
+  --json
+
+# Side-by-side design mockup comparison (Design vs Actual)
+node dist/cli/index.js compare \
+  --design ./mockups/pricing-desktop.png \
+  --url http://localhost:3000/pricing \
+  --viewport desktop \
+  --json
 ```
 
 To expose `ui-audit` globally on your machine, run the following command in the repository root:

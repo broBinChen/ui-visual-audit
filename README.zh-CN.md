@@ -45,6 +45,32 @@ node dist/cli/index.js \
   --custom-check "价格数字是否清晰突出显示？" \
   --threshold 0.8 \
   --json
+
+# 多主题（浅色/深色）与多语言（i18n）自动化巡检
+node dist/cli/index.js \
+  --url http://localhost:3000 \
+  --viewport desktop \
+  --color-scheme light,dark \
+  --locale en-US,de-DE \
+  --local-storage theme=dark \
+  --query lang=de \
+  --json
+
+# 长页面智能分屏滚动验收（默认 100px 重叠区，上限 8 屏）
+node dist/cli/index.js \
+  --url http://localhost:3000 \
+  --viewport desktop \
+  --scroll-slices \
+  --slice-overlap 100 \
+  --max-slices 8 \
+  --json
+
+# 设计稿还原度比对（左右拼接 Design / Actual）
+node dist/cli/index.js compare \
+  --design ./mockups/pricing-desktop.png \
+  --url http://localhost:3000/pricing \
+  --viewport desktop \
+  --json
 ```
 
 如需全局直接使用 `ui-audit` 命令，可在项目根目录执行：

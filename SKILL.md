@@ -22,6 +22,15 @@ ui-audit --url <目标页面URL> --viewport desktop --check-diff --json
 # 同时验收桌面端与移动端视口（复用单个浏览器实例）
 ui-audit --url <目标页面URL> --viewport desktop,mobile --check-diff --json
 
+# 多主题（浅色/深色）与多语言巡检
+ui-audit --url <目标页面URL> --viewport desktop --color-scheme light,dark --locale en-US,de-DE --json
+
+# 长落地页智能分屏滚动验收（自动避开长图压缩失真）
+ui-audit --url <目标页面URL> --viewport desktop --scroll-slices --slice-overlap 100 --json
+
+# 设计稿还原度比对（自动生成 Design / Actual 左右拼接图）
+ui-audit compare --design <设计稿本地路径> --url <目标页面URL> --viewport desktop --json
+
 # 用户主动巡检或聚焦特定组件
 ui-audit --url <目标页面URL> --selector "<CSS选择器>" --viewport desktop --json
 ```
@@ -30,6 +39,10 @@ ui-audit --url <目标页面URL> --selector "<CSS选择器>" --viewport desktop 
 
 - `--custom-check "<问题>"`：正向验收规则（回答“是”且概率达到阈值则通过，可重复传入）。
 - `--custom-defect "<问题>"`：自定义缺陷检测规则（回答“是”且概率达到阈值则阻断，可重复传入）。
+- `--color-scheme <schemes>`：主题模式（`light`、`dark` 或 `light,dark`）。
+- `--locale <locales>`：浏览器语言环境（如 `en-US,de-DE,ar-SA`）。
+- `--local-storage <k=v>` / `--cookie <k=v>` / `--query <k=v>`：在页面加载前注入主题或语言状态（均可重复传入）。
+- `--scroll-slices` / `--slice-overlap <px>` / `--max-slices <n>`：长页面分屏滚动截图（不可与 `--selector` 同用）。
 - `--threshold <0~1>`：调整 `noul` 规则概率阈值（默认 `0.8`）。
 - `--browser-channel chrome`：显式复用本机已安装的 Google Chrome（未指定时也会在缺少 Playwright Chromium 时自动回退复用）。
 - `--base-ref <ref>`：CI 环境下对比基准分支（如 `origin/main`）。
@@ -45,7 +58,7 @@ ui-audit --url <目标页面URL> --selector "<CSS选择器>" --viewport desktop 
 - **退出码 `1`（`passed: false`，存在 `blocker` 失败项）**：
   1. 解析 JSON 中的 `failures`（单视口在顶层，多视口在 `results[].failures`），确认失败规则 ID、`probability` 与 `confidence`。
   2. 结合 JSON 中的 `domHints`（失效图片 `brokenImages`、横向溢出像素 `horizontalOverflowPx`、控制台报错 `consoleErrors`）快速缩小范围。
-  3. 读取 `screenshotPath` 指向的本地失败截图，对照刚刚修改的前端样式或组件代码定位具体视觉问题。
+  3. 读取 `screenshotPath`（或在 `compare` 模式下读取 `comparisonImagePath`）指向的本地失败截图，对照刚刚修改的前端样式或组件代码定位具体视觉问题。
   4. 修复对应样式或布局代码，重新运行相同命令**复测一次**。
   5. **防死循环限制**：最多自动修复并复测 2 轮；如果第 2 轮复测仍未通过，停止自动修复循环，将失败规则、概率、诊断提示和 `screenshotPath` 直接汇报给用户。
 - **退出码 `2`（运行期错误）**：
