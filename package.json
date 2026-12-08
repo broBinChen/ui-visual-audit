@@ -1,0 +1,29 @@
+{
+  "name": "ui-visual-audit",
+  "version": "0.1.0",
+  "description": "Automated frontend UI visual audit tool powered by gemini-decision-1 and Playwright.",
+  "type": "module",
+  "main": "dist/core/auditor.js",
+  "types": "dist/core/auditor.d.ts",
+  "bin": {
+    "ui-audit": "dist/cli/index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx"
+  },
+  "dependencies": {
+    "@google/genai": "^3.2.0",
+    "commander": "^13.1.0",
+    "playwright": "^1.52.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0"
+  }
+}
