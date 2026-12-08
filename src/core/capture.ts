@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import {
@@ -174,6 +174,37 @@ async function collectDomHints(
 
 export async function removeScreenshot(screenshotPath: string): Promise<void> {
   await rm(screenshotPath, { force: true });
+}
+
+export async function cleanupOldScreenshots(
+  outputDir: string = DEFAULT_OUTPUT_DIR,
+  maxAgeMs: number = 24 * 60 * 60 * 1000,
+): Promise<void> {
+  const resolvedDir = path.resolve(outputDir);
+  const now = Date.now();
+  let entries: string[];
+
+  try {
+    entries = await readdir(resolvedDir);
+  } catch {
+    return;
+  }
+
+  await Promise.all(
+    entries
+      .filter((name) => name.startsWith('audit-') && name.endsWith('.png'))
+      .map(async (name) => {
+        const fullPath = path.join(resolvedDir, name);
+        try {
+          const info = await stat(fullPath);
+          if (now - info.mtimeMs > maxAgeMs) {
+            await rm(fullPath, { force: true });
+          }
+        } catch {
+          // Ignore races during cleanup.
+        }
+      }),
+  );
 }
 
 async function launchBrowser(options: CaptureOptions): Promise<import('playwright').Browser> {

@@ -145,6 +145,7 @@ export interface DecisionEvaluateResult {
 export interface AuditOptions {
   url: string;
   viewport?: ViewportPreset;
+  viewports?: ViewportPreset[];
   selector?: string;
   outputDir?: string;
   keepScreenshot?: boolean;
@@ -161,6 +162,23 @@ export interface AuditOptions {
   model?: string;
   resolution?: ImageResolution;
   includeDomHintsInPrompt?: boolean;
+  checkDiff?: boolean;
+  baseRef?: string;
+  cwd?: string;
+}
+
+export interface DiffFilterOptions {
+  cwd?: string;
+  baseRef?: string;
+  extraExtensions?: string[];
+  extraPathPrefixes?: string[];
+}
+
+export interface DiffFilterResult {
+  hasUiChanges: boolean;
+  changedFiles: string[];
+  matchedUiFiles: string[];
+  mode: 'working-tree' | 'base-ref' | 'no-head' | 'not-git';
 }
 
 export interface AuditSummary {
@@ -186,4 +204,19 @@ export interface AuditResult {
   usage?: DecisionUsage;
   latencyMs: number;
   skipReason?: string;
+  matchedUiFiles?: string[];
+}
+
+export interface MultiViewportAuditResult {
+  status: AuditStatus;
+  passed: boolean;
+  url: string;
+  viewports: ViewportPreset[];
+  selector?: string;
+  summary: AuditSummary;
+  results: AuditResult[];
+  usage?: DecisionUsage;
+  latencyMs: number;
+  skipReason?: string;
+  matchedUiFiles?: string[];
 }
